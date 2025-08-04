@@ -135,6 +135,10 @@ class EmployeeController extends Controller
         ]);
     }
 
+    /**
+     * payroll info for all employees.
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function payroll()
     {
         $employees = Employee::where('status', 'active')->get();
@@ -166,6 +170,41 @@ class EmployeeController extends Controller
                 'total_net_salary' => $employees->sum(function ($emp) {
                     return $emp->net_salary; })
             ]
+        ]);
+    }
+
+    public function showPayroll(Employee $employee){
+               $payrollData = [
+            'employee_id' => $employee->id,
+            'employee_code' => $employee->employee_id,
+            'full_name' => $employee->full_name,
+            'email' => $employee->email,
+            'department' => $employee->department,
+            'hire_date' => $employee->hire_date->format('Y-m-d'),
+            'gross_salary' => $employee->basic_salary,
+            'deductions' => [
+                'shif' => [
+                    'amount' => $employee->shif_deduction,
+                    'description' => 'Social Health Insurance Fund'
+                ],
+                'housing_levy' => [
+                    'amount' => $employee->housing_levy_deduction,
+                    'rate' => '1.5%',
+                    'description' => 'Housing Levy (1.5% of basic salary)'
+                ],
+                'paye' => [
+                    'amount' => $employee->paye_deduction,
+                    'rate' => '30%',
+                    'description' => 'Pay As You Earn Tax (30% of basic salary)'
+                ],
+                'total' => $employee->total_deductions
+            ],
+            'net_salary' => $employee->net_salary
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $payrollData
         ]);
     }
 }
