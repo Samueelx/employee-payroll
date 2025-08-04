@@ -25,7 +25,7 @@ class EmployeeController extends Controller
                 'per_page' => $employees->perPage(),
                 'total' => $employees->total()
             ]
-            ]);
+        ]);
     }
 
     /**
@@ -63,7 +63,7 @@ class EmployeeController extends Controller
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'success'=>false,
+                'success' => false,
                 'message' => 'Validation failed',
                 'errors' => $e->errors()
             ], 422);
@@ -125,8 +125,47 @@ class EmployeeController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Employee $employee)
     {
-        //
+        $employee->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Employee deleted succcessfully',
+        ]);
+    }
+
+    public function payroll()
+    {
+        $employees = Employee::where('status', 'active')->get();
+        $payrollData = $employees->map(function ($employee) {
+            return [
+                'employee_id' => $employee->id,
+                'employee_code' => $employee->employee_id,
+                'full_name' => $employee->full_name,
+                'department' => $employee->department,
+                'gross_salary' => $employee->basic_salary,
+                'deductions' => [
+                    'shif' => $employee->shif_deduction,
+                    'housing_levy' => $employee->housing_levy_deduction,
+                    'paye' => $employee->paye_deduction,
+                    'total' => $employee->total_deductions
+                ],
+                'net_salary' => $employee->net_salary
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $payrollData,
+            'summary' => [
+                'total_employees' => $employees->count(),
+                'total_gross_salary' => $employees->sum('basic_salary'),
+                'total_deductions' => $employees->sum(function ($emp) {
+                    return $emp->total_deductions; }),
+                'total_net_salary' => $employees->sum(function ($emp) {
+                    return $emp->net_salary; })
+            ]
+        ]);
     }
 }
