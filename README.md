@@ -1,61 +1,246 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Employee Payroll API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A simple Laravel-based REST API for managing employee records and generating payroll with automatic statutory deductions.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Employee Management**: Add, view, edit, and delete employee records
+- **Salary Management**: Assign and update employee salaries
+- **Payroll Generation**: Automatically calculate payroll with statutory deductions:
+  - SHIF (Social Health Insurance Fund): KES 500 flat rate
+  - Housing Levy: 1.5% of basic salary
+  - PAYE (Pay As You Earn): 30% of basic salary
+- **Net Salary Calculation**: Automatic calculation of net salary after deductions
+- **JSON API**: RESTful API endpoints returning JSON responses
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Prerequisites
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **XAMPP** (includes Apache, MySQL, and PHP)
+- **Composer**
+- **Git**
 
-## Learning Laravel
+## Local Setup Instructions
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 1. Clone the Repository
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```bash
+git clone git@github.com:Samueelx/employee-payroll.git
+cd employee-payroll
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 2. Install Dependencies
 
-## Laravel Sponsors
+```bash
+composer install
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 3. Environment Configuration
 
-### Premium Partners
+Copy the example environment file:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+# Windows
+copy .env.example .env
+
+# Linux
+cp .env.example .env
+```
+
+### 4. Database Setup
+
+**Start XAMPP:**
+- Open XAMPP Control Panel
+- Start **Apache** and **MySQL** services
+
+**Create Database:**
+- Open your browser and go to `http://localhost/phpmyadmin`
+- Create a new database named `employee_payroll`
+
+**Configure Database Connection:**
+Edit the `.env` file and update the database configuration:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=employee_payroll
+DB_USERNAME=<your_db_user>
+DB_PASSWORD=<db_password>
+```
+
+> **Note**: If you have a password for your MySQL user, update the `DB_PASSWORD` field accordingly.
+
+### 5. Generate Application Key
+
+```bash
+php artisan key:generate
+```
+
+### 6. Run Database Migrations
+
+```bash
+php artisan migrate
+```
+
+### 7. Seed the Database
+
+Populate the database with sample employee data:
+
+```bash
+php artisan db:seed
+```
+
+This will create 6 sample employees with different salaries and departments.
+
+### 8. Start the Development Server
+
+```bash
+composer run dev
+```
+
+The API will be available at: `http://localhost:8000`
+
+## API Endpoints
+
+### Employee Management
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/employees` | Get all employees (paginated) |
+| POST | `/api/employees` | Create a new employee |
+| GET | `/api/employees/{id}` | Get specific employee |
+| PUT | `/api/employees/{id}` | Update employee |
+| DELETE | `/api/employees/{id}` | Delete employee |
+
+### Payroll Management
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/payroll` | Get payroll for all active employees |
+| GET | `/api/employees/{id}/payroll` | Get payroll for specific employee |
+
+## Sample API Usage
+
+### Get All Employees
+```bash
+GET http://localhost:8000/api/employees
+```
+
+### Create New Employee
+```bash
+POST http://localhost:8000/api/employees
+Content-Type: application/json
+
+{
+    "first_name": "John",
+    "last_name": "Doe",
+    "email": "john.doe@company.com",
+    "phone": "0712345678",
+    "employee_id": "EMP007",
+    "basic_salary": 50000,
+    "hire_date": "2024-01-15",
+    "department": "IT",
+    "status": "active"
+}
+```
+
+### Get Payroll Data
+```bash
+GET http://localhost:8000/api/payroll
+```
+
+### Sample Payroll Response
+```json
+{
+    "success": true,
+    "data": [
+        {
+            "employee_id": 1,
+            "employee_code": "EMP001",
+            "full_name": "John Doe",
+            "department": "IT",
+            "gross_salary": 50000,
+            "deductions": {
+                "shif": 500,
+                "housing_levy": 750,
+                "paye": 15000,
+                "total": 16250
+            },
+            "net_salary": 33750
+        }
+    ],
+    "summary": {
+        "total_employees": 5,
+        "total_gross_salary": 315000,
+        "total_deductions": 102375,
+        "total_net_salary": 212625
+    }
+}
+```
+
+## Statutory Deductions Breakdown
+
+- **SHIF**: Fixed amount of KES 500 per employee
+- **Housing Levy**: 1.5% of basic salary
+- **PAYE**: 30% of basic salary
+- **Net Salary**: Basic Salary - Total Deductions
+
+## Testing with API Clients
+
+You can test the API using:
+- **Postman**
+- **Insomnia**
+- **curl** commands
+- **Browser** (for GET requests)
+
+## Troubleshooting
+
+### Common Issues
+
+1. **Database Connection Error**
+   - Ensure XAMPP MySQL is running
+   - Verify database credentials in `.env`
+   - Check if `employee_payroll` database exists
+
+2. **Routes Not Found**
+   - Clear route cache: `php artisan route:clear`
+   - Verify routes: `php artisan route:list`
+
+3. **Permission Errors**
+   - Ensure proper file permissions on storage and bootstrap/cache directories
+
+### Reset Database
+If you need to reset the database with fresh data:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+## Project Structure
+
+```
+employee-payroll/
+├── app/
+│   ├── Http/Controllers/
+│   │   └── EmployeeController.php
+│   └── Models/
+│       └── Employee.php
+├── database/
+│   ├── migrations/
+│   └── seeders/
+├── routes/
+│   ├── api.php
+│   └── web.php
+└── README.md
+```
 
 ## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Submit a pull request
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-source and available under the [MIT License](LICENSE).
